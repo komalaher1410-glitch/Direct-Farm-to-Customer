@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FarmDirect — Fresh from Farm to Table</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Noto+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- PROMO BANNER -->
+  <div class="promo-bar" id="promoBanner">
+    <div class="promo-item">🚚 <b>Free delivery</b> on orders above ₹499</div>
+    <div class="promo-item" style="opacity:.6">|</div>
+    <div class="promo-item">🌿 <b>100% organic</b> — straight from the farm</div>
+    <div class="promo-item" style="opacity:.6">|</div>
+    <div class="promo-item">⏰ Order by <b>6 PM</b> for next-day delivery</div>
+    <button class="promo-close" onclick="document.getElementById('promoBanner').remove()">✕</button>
+  </div>
+
+  <!-- MARKET PRICE TICKER -->
+  <div class="market-ticker" id="marketTicker"></div>
+
+  <!-- NAVBAR -->
+  <nav class="nav" id="navbar">
+    <div class="nav-logo" onclick="showPage('home')">🌿 Farm<b>Direct</b></div>
+    <div class="nav-srch">
+      <span class="nav-srch-ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </span>
+      <input id="searchInput" type="text" placeholder="Search veg, fruits, farmers…" oninput="handleSearch(this.value)" autocomplete="off" />
+      <div class="srch-drop" id="searchDrop"></div>
+    </div>
+    <div class="nav-links">
+      <button class="nl on" id="nl-home" onclick="showPage('home')">Home</button>
+      <button class="nl" id="nl-products" onclick="showPage('products')">Products</button>
+      <button class="nl" id="nl-farmers" onclick="showPage('farmers')">Farmers</button>
+      <button class="nl" id="nl-contact" onclick="showPage('contact')">Contact</button>
+      <button class="nl" id="loginNavBtn" onclick="showPage('login')">Login</button>
+    </div>
+    <div class="nav-r">
+      <div class="profile-wrap" id="profileWrap" style="display:none;">
+        <button class="profile-btn" id="profileBtn" onclick="toggleProfileMenu()">
+          <span class="profile-avatar" id="profileAvatar">U</span>
+          <span class="profile-copy">
+            <span class="profile-name" id="userGreeting"></span>
+            <span class="profile-role-mini" id="profileRoleMini"></span>
+          </span>
+          <span class="profile-caret">▾</span>
+        </button>
+        <div class="profile-menu" id="profileMenu">
+          <div class="profile-head">
+            <div class="profile-head-top">
+              <div class="profile-head-avatar" id="profileMenuAvatar">U</div>
+              <div>
+                <div class="profile-head-title" id="profileMenuName">User</div>
+                <div class="profile-head-sub" id="profileMenuRole">Customer</div>
+              </div>
+            </div>
+          </div>
+          <div class="profile-info-row">
+            <span class="profile-info-label">Email</span>
+            <span class="profile-info-value" id="profileEmail">Not added</span>
+          </div>
+          <div class="profile-info-row">
+            <span class="profile-info-label">Location</span>
+            <span class="profile-info-value" id="profileLocationValue">Not added</span>
+          </div>
+          <div class="profile-info-row">
+            <span class="profile-info-label">Products</span>
+            <span class="profile-info-value" id="profileProductsValue">Not added</span>
+          </div>
+          <div class="profile-info-row">
+            <span class="profile-info-label">Support</span>
+            <span class="profile-info-value">support@farmdirect.in</span>
+          </div>
+          <button class="profile-menu-btn" onclick="openContactFromProfile()">Contact Support</button>
+          <button class="profile-menu-btn" id="viewProfileBtn" onclick="openViewProfile()">View Profile</button>
+          <button class="profile-menu-btn" onclick="openProfileEditor()">Complete Profile</button>
+          <button class="profile-menu-btn" id="uploadProductBtn" style="display:none" onclick="openProductUploader()">Upload Product</button>
+          <button class="profile-menu-btn" id="myProductsBtn" style="display:none" onclick="openMyProducts()">My Products</button>
+          <button class="profile-menu-btn" id="feedbackBtn" onclick="openFeedbackModal()">Feedback & Rating</button>
+          <button class="profile-menu-btn danger" onclick="logout()">Logout</button>
+        </div>
+      </div>
+      <button onclick="logout()" id="logoutBtn" style="display:none;">Logout</button>
+      <button class="wl-btn" id="wishlistBtn" onclick="toggleWishlistPanel()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span id="wlCount" style="display:none">0</span>
+      </button>
+      <button class="cart-btn" onclick="showPage('cart')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="19" height="19"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        Cart
+        <span class="cbadge" id="cartBadge" style="display:none">0</span>
+      </button>
+      <button class="menu-btn" onclick="toggleMobileMenu()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </nav>
+
+
+  <!-- MOBILE MENU -->
+  <div class="mob-nav" id="mobileMenu">
+    <button class="nl" onclick="showPage('home');closeMobileMenu()">Home</button>
+    <button class="nl" onclick="showPage('products');closeMobileMenu()">Products</button>
+    <button class="nl" onclick="showPage('farmers');closeMobileMenu()">Farmers</button>
+    <button class="nl" onclick="showPage('contact');closeMobileMenu()">Contact</button>
+    <button class="nl" id="mobileLoginNavBtn" onclick="showPage('login');closeMobileMenu()">Login</button>
+  </div>
+
+  <!-- PAGES -->
+  <div id="app">
+
+    <!-- HOME PAGE -->
+    <div id="page-home" class="page-view" style="flex:1">
+      <section class="hero">
+        <div class="hero-bg">FARM</div>
+        <div class="hero-c">
+          <div class="hero-tag">
+            <svg viewBox
+            ="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+            100% Fresh & Natural
+          </div>
+          <h1 class="hero-title">Fresh from Farm <span class="accent">to Your Table</span> 🥦</h1>
+          <p class="hero-sub">Connect directly with Indian farmers. No middlemen. Better prices for farmers, fresher produce for you.</p>
+          <div class="hero-acts">
+            <button class="btn-p" onclick="showPage('products')">Shop Now →</button>
+            <button class="btn-o" onclick="showPage('login')">Join as Farmer 👨‍🌾</button>
+          </div>
+          <div class="hero-stats">
+            <div class="hs"><div class="hs-n">1,200+</div><div class="hs-l">Farmers</div></div>
+            <div class="hs"><div class="hs-n">45,000+</div><div class="hs-l">Customers</div></div>
+            <div class="hs"><div class="hs-n">₹2.4Cr</div><div class="hs-l">Paid to Farmers</div></div>
+            <div class="hs"><div class="hs-n">98%</div><div class="hs-l">Fresh Guarantee</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="sec-c">
+          <div class="sec-lbl">🌿 Simple Process</div>
+          <h2 class="sec-title">How FarmDirect Works</h2>
+          <p class="sec-sub">Three simple steps from farm to your doorstep</p>
+          <div class="steps">
+            <div class="step"><div class="step-n">01</div><div class="step-ic">👨‍🌾</div><div class="step-tt">Farmer Lists Produce</div><p class="step-ds">Verified farmers upload fresh produce with real-time prices. No middlemen.</p></div>
+            <div class="step"><div class="step-n">02</div><div class="step-ic">🛒</div><div class="step-tt">You Choose & Order</div><p class="step-ds">Browse seasonal vegetables, check farmer profiles, add to cart with a click.</p></div>
+            <div class="step"><div class="step-n">03</div><div class="step-ic">🚚</div><div class="step-tt">Delivered Fresh</div><p class="step-ds">Picked from the farm and delivered to your doorstep within 24-48 hours.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" style="background:white;padding-top:40px">
+        <div class="sec-c">
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:24px">
+            <div><div class="sec-lbl">🌿 Today's Picks</div><h2 class="sec-title">Featured Produce</h2></div>
+            <button class="btn-p" onclick="showPage('products')" style="padding:9px 18px;font-size:.86rem">View All →</button>
+          </div>
+          <div class="prdgrid" id="featuredGrid"></div>
+        </div>
+      </section>
+
+      <section class="sec fm-sec">
+        <div class="sec-c">
+          <div class="sec-lbl">🌿 Our Community</div>
+          <h2 class="sec-title">Meet Our Farmers</h2>
+          <p class="sec-sub">Real farmers, real stories. Every purchase supports their family directly.</p>
+          <div class="fm-grid" id="homeFarmersGrid"></div>
+        </div>
+      </section>
+
+      <section style="background:var(--gd);padding:56px 24px;text-align:center">
+        <h2 style="font-family:'Baloo 2',cursive;font-size:clamp(1.4rem,4vw,2.1rem);font-weight:800;color:white;margin-bottom:9px">Are You a Farmer? 👨‍🌾</h2>
+        <p style="color:rgba(255,255,255,.75);margin-bottom:24px;line-height:1.6;font-size:.9rem;max-width:480px;margin:0 auto 24px">Join 1,200+ farmers selling directly to customers. Free registration, no commission for 3 months.</p>
+        <button class="btn-p" onclick="showPage('login')">Register as Farmer — Free →</button>
+      </section>
+    </div>
+
+    <!-- PRODUCTS PAGE -->
+    <div id="page-products" class="page-view" style="display:none;flex:1">
+      <div style="background:var(--gd);padding:40px 22px 26px;color:white">
+        <div style="max-width:1100px;margin:0 auto">
+          <h1 style="font-family:'Baloo 2',cursive;font-size:clamp(1.6rem,4vw,2.2rem);font-weight:800;margin-bottom:5px">Fresh Produce 🥕</h1>
+          <p style="opacity:.75;font-size:.88rem">Click any image to view full details, nutrition & reviews</p>
+        </div>
+      </div>
+      <section class="sec" style="background:white;padding-top:28px">
+        <div class="sec-c">
+          <div id="prodSearchWrap"></div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+            <div class="fbar" id="catFilter" style="margin-bottom:0;flex:1"></div>
+            <button class="near-me-btn" id="nearMeBtn" onclick="toggleNearMe()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+              Near Me
+            </button>
+            <select id="sortSelect" onchange="renderProducts()" style="padding:7px 13px;border-radius:var(--rs);border:2px solid var(--cd);background:white;font-family:inherit;color:var(--br);font-size:.83rem;outline:none;cursor:pointer">
+              <option value="default">Default</option>
+              <option value="price-asc">Price ↑</option>
+              <option value="price-desc">Price ↓</option>
+              <option value="rating">Most Reviewed</option>
+            </select>
+          </div>
+          <div class="fm-filter" id="farmerFilter"></div>
+          <div id="productCount" style="font-size:.8rem;color:var(--bl);margin-bottom:16px"></div>
+          <div class="prdgrid" id="productsGrid"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- FARMERS PAGE -->
+    <div id="page-farmers" class="page-view" style="display:none;flex:1">
+      <div style="background:var(--gd);padding:40px 22px 26px;color:white">
+        <div style="max-width:1100px;margin:0 auto">
+          <h1 style="font-family:'Baloo 2',cursive;font-size:clamp(1.6rem,4vw,2.2rem);font-weight:800;margin-bottom:5px">Our Farmers 👨‍🌾</h1>
+          <p style="opacity:.75;font-size:.88rem">Meet the real people behind your food</p>
+        </div>
+      </div>
+      <section class="sec fm-sec" style="padding-top:32px">
+        <div class="sec-c">
+          <div class="fm-grid" id="farmersGrid"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- FARMER PROFILE PAGE -->
+    <div id="page-farmer" class="page-view" style="display:none;flex:1">
+      <div class="pfhero" id="farmerHero"></div>
+      <div class="pf-prods" id="farmerProducts"></div>
+    </div>
+
+    <!-- CART PAGE -->
+    <div id="page-cart" class="page-view" style="display:none">
+      <div class="panel-overlay" onclick="showPage('home')"></div>
+      <div class="side-panel">
+        <div class="panel-hd">
+          <div class="panel-title">🛒 Cart</div>
+          <button class="cl-btn" onclick="showPage('home')">✕</button>
+        </div>
+        <div class="panel-body" id="cartBody" style="padding:14px 22px"></div>
+        <div class="cart-footer" id="cartFooter"></div>
+      </div>
+    </div>
+
+    <!-- CHECKOUT PAGE -->
+    <div id="page-checkout" class="page-view" style="display:none;flex:1">
+      <div id="checkoutContent"></div>
+    </div>
+
+    <!-- TRACKING PAGE -->
+    <div id="page-tracking" class="page-view" style="display:none;flex:1">
+      <div class="track-pg">
+        <div class="track-inner">
+          <button class="bk-btn" style="background:var(--gp);color:var(--gd);margin-bottom:18px" onclick="showPage('home')">← Back to Home</button>
+          <div class="track-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px">
+              <div>
+                <div class="track-title" style="margin-bottom:4px">📦 Order Tracking</div>
+                <div style="font-size:.8rem;color:var(--bl)" id="trackOrderId"></div>
+              </div>
+              <div style="background:var(--gp);color:var(--gd);padding:6px 14px;border-radius:100px;font-size:.78rem;font-weight:700">In Progress</div>
+            </div>
+            <div class="track-steps">
+              <div class="ts done"><div class="ts-dot">✓</div><div class="ts-info"><div class="ts-title" style="color:var(--g)">Order Confirmed</div><div class="ts-sub">Your order has been received by the farmer</div><div class="ts-time">⏰ Just now</div></div></div>
+              <div class="ts active"><div class="ts-dot">👨‍🌾</div><div class="ts-info"><div class="ts-title" style="color:var(--br)">Farmer Preparing</div><div class="ts-sub">Fresh produce is being harvested and packed</div><div class="ts-time">⏰ Within 2 hours</div></div></div>
+              <div class="ts"><div class="ts-dot">📦</div><div class="ts-info"><div class="ts-title" style="color:var(--bl)">Picked Up by Courier</div><div class="ts-sub">Package handed to delivery partner</div><div class="ts-time">⏰ In 4-6 hours</div></div></div>
+              <div class="ts"><div class="ts-dot">🚚</div><div class="ts-info"><div class="ts-title" style="color:var(--bl)">Out for Delivery</div><div class="ts-sub">Your order is on the way to your address</div><div class="ts-time">⏰ Tomorrow morning</div></div></div>
+              <div class="ts"><div class="ts-dot">🎉</div><div class="ts-info"><div class="ts-title" style="color:var(--bl)">Delivered!</div><div class="ts-sub">Enjoy your fresh farm produce</div><div class="ts-time">⏰ 24-48 hrs</div></div></div>
+            </div>
+          </div>
+          <div class="track-card" style="text-align:center">
+            <div style="font-size:2rem;margin-bottom:8px">🌿</div>
+            <div style="font-family:'Baloo 2',cursive;font-weight:700;color:var(--br);margin-bottom:5px">Freshness Guaranteed</div>
+            <div style="font-size:.84rem;color:var(--bl);line-height:1.6">Your produce is harvested and packed to order. If you're unhappy for any reason, we'll refund you — no questions asked.</div>
+            <button class="ck-btn" style="margin-top:16px" onclick="showPage('products')">🛒 Order More</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTACT PAGE -->
+    <div id="page-contact" class="page-view" style="display:none;flex:1">
+      <div style="background:var(--gd);padding:40px 22px 26px;color:white">
+        <div style="max-width:1100px;margin:0 auto">
+          <h1 style="font-family:'Baloo 2',cursive;font-size:clamp(1.6rem,4vw,2.2rem);font-weight:800;margin-bottom:5px">Contact Us 📞</h1>
+          <p style="opacity:.75;font-size:.88rem">We're here to help farmers and customers</p>
+        </div>
+      </div>
+      <section class="sec"><div class="sec-c">
+        <div class="ct-grid">
+          <div class="ct-card">
+            <h3 style="font-family:'Baloo 2',cursive;font-size:1.1rem;font-weight:700;color:var(--br);margin-bottom:12px">Contact Information</h3>
+            <div class="ct-ii"><div class="ct-ic">📞</div><div><div class="ct-lb">Phone</div><div class="ct-vl">+91 98765 43210</div></div></div>
+            <div class="ct-ii"><div class="ct-ic">✉️</div><div><div class="ct-lb">Email</div><div class="ct-vl">support@farmdirect.in</div></div></div>
+            <div class="ct-ii"><div class="ct-ic">📍</div><div><div class="ct-lb">Address</div><div class="ct-vl">Pune, Maharashtra</div></div></div>
+            <div class="ct-ii"><div class="ct-ic">🕐</div><div><div class="ct-lb">Support</div><div class="ct-vl">Mon–Sat, 8am–8pm IST</div></div></div>
+          </div>
+          <div class="ct-card">
+            <h3 style="font-family:'Baloo 2',cursive;font-size:1.1rem;font-weight:700;color:var(--br);margin-bottom:14px">Send a Message</h3>
+            <div id="contactForm">
+              <div class="fg"><label class="fl">Name</label><input class="fi" type="text" placeholder="Your name" /></div>
+              <div class="fg"><label class="fl">Email</label><input class="fi" type="email" placeholder="your@email.com" /></div>
+              <div class="fg"><label class="fl">Message</label><textarea class="fta" placeholder="Write your message…"></textarea></div>
+              <button class="sbmt" onclick="submitContact()">Send Message ✉️</button>
+            </div>
+          </div>
+        </div>
+      </div></section>
+    </div>
+
+    <!-- LOGIN PAGE -->
+    <div id="page-login" class="page-view" style="display:none;flex:1">
+      <div class="login-pg">
+        <div class="login-card">
+          <div class="login-logo">🌿 FarmDirect</div>
+          <p class="login-sub" id="loginSub">Welcome back! Sign in to continue</p>
+          <div class="tab-row">
+            <button class="tab-btn on" id="tabLogin" onclick="switchTab('login')">Sign In</button>
+            <button class="tab-btn" id="tabSignup" onclick="switchTab('signup')">Register</button>
+          </div>
+          <div id="userTypeRow" style="display:none;background:var(--cr);border-radius:9px;padding:4px;margin-bottom:18px">
+            <button class="tab-btn on" id="typeCust" onclick="switchType('customer')">🛒 Customer</button>
+            <button class="tab-btn" id="typeFarm" onclick="switchType('farmer')">👨‍🌾 Farmer</button>
+          </div>
+          <div id="nameField" style="display:none" class="fg">
+            <label class="fl">Full Name</label>
+            <input id="loginName" class="fi" type="text" placeholder="Your full name" />
+          </div>
+          <div class="fg">
+            <label class="fl">Phone</label>
+            <input id="loginPhone" class="fi" type="tel" placeholder="+91 98765 43210" />
+          </div>
+          <div id="emailField" class="fg">
+            <label class="fl">Email</label>
+            <input id="loginEmail" class="fi" type="email" placeholder="your@email.com" />
+          </div>
+          <div class="fg">
+            <label class="fl">Password</label>
+            <input id="loginPassword" class="fi" type="password" placeholder="••••••••" />
+          </div>
+          <div id="villageField" style="display:none" class="fg">
+            <label class="fl">Village / District</label>
+            <input id="loginVillage" class="fi" type="text" placeholder="Nashik, Maharashtra" />
+          </div>
+          <button class="sbmt" style="margin-top:4px" onclick="handleAuth()" id="loginBtn">Sign In →</button>
+          <p style="text-align:center;margin-top:13px;font-size:.78rem;color:var(--bl)">
+            No account? <span style="color:var(--g);font-weight:600;cursor:pointer" id="loginToggle" onclick="switchTab('signup')">Register free</span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end #app -->
+
+  <!-- FOOTER -->
+  <footer id="siteFooter">
+    <div class="ft-grid">
+      <div>
+        <div class="ft-logo">🌿 Farm<b>Direct</b></div>
+        <p class="ft-desc">Connecting farmers directly to customers across India. Fresh produce, fair prices, zero middlemen.</p>
+      </div>
+      <div>
+        <div class="ft-hd">Quick Links</div>
+        <div class="ft-links">
+          <button class="ft-lk" onclick="showPage('home')">Home</button>
+          <button class="ft-lk" onclick="showPage('products')">Products</button>
+          <button class="ft-lk" onclick="showPage('farmers')">Farmers</button>
+          <button class="ft-lk" onclick="showPage('contact')">Contact</button>
+        </div>
+      </div>
+      <div>
+        <div class="ft-hd">Support</div>
+        <div class="ft-links">
+          <span class="ft-lk">About Us</span>
+          <span class="ft-lk">How it Works</span>
+          <span class="ft-lk">For Farmers</span>
+          <span class="ft-lk">Privacy Policy</span>
+        </div>
+      </div>
+    </div>
+    <div class="ft-bot">© 2024 FarmDirect · Made with 💚 for Indian Farmers</div>
+  </footer>
+
+  <!-- RECENTLY VIEWED BAR -->
+  <div class="rv-bar" id="recentlyViewedBar" style="display:none">
+    <div class="rv-inner">
+      <div class="rv-lbl">👁 Recently Viewed</div>
+      <div class="rv-items" id="recentlyViewedItems"></div>
+    </div>
+  </div>
+
+  <!-- PRODUCT MODAL -->
+  <div class="moverlay" id="productModal" style="display:none" onclick="handleModalOverlayClick(event)">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <!-- WISHLIST PANEL -->
+  <div id="wishlistPanel" style="display:none">
+    <div class="panel-overlay" onclick="toggleWishlistPanel()"></div>
+    <div class="side-panel">
+      <div class="panel-hd">
+        <div class="panel-title">❤️ Wishlist</div>
+        <button class="cl-btn" onclick="toggleWishlistPanel()">✕</button>
+      </div>
+      <div class="panel-body" id="wishlistBody"></div>
+    </div>
+  </div>
+
+  <!-- PROFILE EDITOR -->
+  <div class="aux-overlay" id="profileEditorOverlay" style="display:none" onclick="handleAuxOverlayClick(event, 'profileEditorOverlay')">
+    <div class="aux-modal">
+      <div class="aux-head">
+        <div class="aux-title">Complete Profile</div>
+        <button class="cl-btn" onclick="closeProfileEditor()">✕</button>
+      </div>
+      <div class="aux-body">
+        <div class="profile-photo-uploader">
+          <div class="profile-photo-preview" id="profilePhotoPreview">U</div>
+          <label class="profile-upload-btn">
+            Upload Photo
+            <input type="file" id="profilePhotoInput" accept="image/*" onchange="handleProfileImageChange(event)" style="display:none" />
+          </label>
+        </div>
+        <div class="fg"><label class="fl">Full Name</label><input class="fi" type="text" id="profileNameInput" placeholder="Your full name" /></div>
+        <div class="fg"><label class="fl">Location</label><input class="fi" type="text" id="profileLocationInput" placeholder="City, State" /></div>
+        <div class="fg"><label class="fl">Products Available</label><textarea class="fta" id="profileProductsInput" placeholder="Tomatoes, onions, spinach, mangoes"></textarea></div>
+        <div class="fg"><label class="fl">About You</label><textarea class="fta" id="profileBioInput" placeholder="Tell customers about your farm or shopping preferences"></textarea></div>
+        <button class="sbmt" onclick="saveProfileDetails()">Save Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCT UPLOADER -->
+  <div class="aux-overlay" id="productUploaderOverlay" style="display:none" onclick="handleAuxOverlayClick(event, 'productUploaderOverlay')">
+    <div class="aux-modal">
+      <div class="aux-head">
+        <div class="aux-title">Upload Product</div>
+        <button class="cl-btn" onclick="closeProductUploader()">✕</button>
+      </div>
+      <div class="aux-body">
+        <div class="profile-photo-uploader">
+          <div class="profile-photo-preview product-photo-preview" id="productPhotoPreview">🥬</div>
+          <label class="profile-upload-btn">
+            Upload Product Photo
+            <input type="file" id="productPhotoInput" accept="image/*" onchange="handleProductImageChange(event)" style="display:none" />
+          </label>
+        </div>
+        <div class="fg"><label class="fl">Product Name</label><input class="fi" type="text" id="productNameInput" placeholder="Tomatoes" /></div>
+        <div class="fg"><label class="fl">Category</label><input class="fi" type="text" id="productCategoryInput" placeholder="Vegetables" /></div>
+        <div class="fg"><label class="fl">Price</label><input class="fi" type="number" id="productPriceInput" placeholder="30" /></div>
+        <div class="fg"><label class="fl">Unit</label><input class="fi" type="text" id="productUnitInput" placeholder="kg" /></div>
+        <div class="fg"><label class="fl">Delivery Charges</label><input class="fi" type="number" id="productDeliveryInput" placeholder="40" /></div>
+        <div class="fg"><label class="fl">Location</label><input class="fi" type="text" id="productLocationInput" placeholder="Nashik, Maharashtra" /></div>
+        <div class="fg"><label class="fl">Description</label><textarea class="fta" id="productDescInput" placeholder="Fresh farm produce details"></textarea></div>
+        <button class="sbmt" onclick="saveFarmerProduct()">Save Product</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEEDBACK -->
+  <div class="aux-overlay" id="feedbackOverlay" style="display:none" onclick="handleAuxOverlayClick(event, 'feedbackOverlay')">
+    <div class="aux-modal">
+      <div class="aux-head">
+        <div class="aux-title">Feedback & Rating</div>
+        <button class="cl-btn" onclick="closeFeedbackModal()">✕</button>
+      </div>
+      <div class="aux-body">
+        <div class="feedback-stars" id="feedbackStars">
+          <button class="feedback-star" onclick="setFeedbackRating(1)">★</button>
+          <button class="feedback-star" onclick="setFeedbackRating(2)">★</button>
+          <button class="feedback-star" onclick="setFeedbackRating(3)">★</button>
+          <button class="feedback-star" onclick="setFeedbackRating(4)">★</button>
+          <button class="feedback-star" onclick="setFeedbackRating(5)">★</button>
+        </div>
+        <div class="fg"><label class="fl">Share your feedback</label><textarea class="fta" id="feedbackText" placeholder="Tell us what you liked and what we should improve"></textarea></div>
+        <div id="feedbackHistory" class="feedback-history"></div>
+        <button class="sbmt" onclick="saveFeedback()">Submit Feedback</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" style="display:none"></div>
+
+  <script src="app.js"></script>
+  <script src="enhancements.js"></script>
+</body>
+</html>
